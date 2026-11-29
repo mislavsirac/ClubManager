@@ -1,7 +1,9 @@
 package hr.tvz.football.app;
 
+import hr.tvz.football.abstracts.Person;
 import hr.tvz.football.classes.FootballClub;
 import hr.tvz.football.exceptions.ClubNotFoundException;
+import hr.tvz.football.generics.ClubRegistry;
 import hr.tvz.football.helper.ExceptionHandler;
 
 import java.util.Scanner;
@@ -46,6 +48,10 @@ public class Main {
         try {
             var match = FindClub(clubs, searchString);
             System.out.println(match.getDescription());
+            System.out.println();
+            PrintFanCount(match.getFans());
+            PrintFanNames(match.getFans());
+            System.out.println();
         } catch (ClubNotFoundException e) {
             System.out.println(e.getMessage());
         }
@@ -62,4 +68,21 @@ public class Main {
         throw new ClubNotFoundException(name);
     }
 
+    private static void PrintFanCount(ClubRegistry<?> registry) {
+        System.out.println("Broj navijača: " + registry.size());
+    }
+
+    private static void PrintFanNames(ClubRegistry<? extends Person> registry) {
+        System.out.println("Popis imena navijača:");
+
+        if (registry.isEmpty()) {
+            System.out.println("Nema unesenih osoba.");
+            return;
+        }
+
+        for (int i = 0; i < registry.size(); i++) {
+            Person person = registry.get(i);
+            System.out.println(person.getFullName());
+        }
+    }
 }

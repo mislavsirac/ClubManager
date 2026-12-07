@@ -1,28 +1,35 @@
 package hr.tvz.football.classes;
 
 import hr.tvz.football.abstracts.Building;
+import hr.tvz.football.enums.Position;
 import hr.tvz.football.generics.ClubRegistry;
 import hr.tvz.football.helper.ExceptionHandler;
 import hr.tvz.football.interfaces.Describable;
 
 import java.time.Year;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class FootballClub implements Describable {
     private String name;
     private String city;
     private int establishedYear;
-    private Building[] buildings;
+    private List<Building> buildings;
     private Coach coach;
-    private Player[] players;
+    private List<Player> players;
     private ClubRegistry<Fan> fans;
 
-    public FootballClub(String name, String city, int establishedYear, Building[] buildings, Coach coach, Player[] players) {
+    public FootballClub(String name, String city, int establishedYear, List<Building> buildings,
+                        Coach coach, List<Player> players) {
         this(name, city, establishedYear, buildings, coach, players, new ClubRegistry<>());
     }
 
-    public FootballClub(String name, String city, int establishedYear, Building[] buildings,
-                        Coach coach, Player[] players, ClubRegistry<Fan> fans) {
+    public FootballClub(String name, String city, int establishedYear, List<Building> buildings,
+                        Coach coach, List<Player> players, ClubRegistry<Fan> fans) {
         this.name = name;
         this.city = city;
         this.establishedYear = establishedYear;
@@ -33,6 +40,8 @@ public class FootballClub implements Describable {
     }
 
     public FootballClub() {
+        buildings = new ArrayList<>();
+        players = new ArrayList<>();
         fans = new ClubRegistry<>();
     }
 
@@ -60,11 +69,11 @@ public class FootballClub implements Describable {
         this.establishedYear = establishedYear;
     }
 
-    public Building[] getBuildings() {
+    public List<Building> getBuildings() {
         return buildings;
     }
 
-    public void setBuildings(Building[] buildings) {
+    public void setBuildings(List<Building> buildings) {
         this.buildings = buildings;
     }
 
@@ -76,11 +85,11 @@ public class FootballClub implements Describable {
         this.coach = coach;
     }
 
-    public Player[] getPlayers() {
+    public List<Player> getPlayers() {
         return players;
     }
 
-    public void setPlayers(Player[] players) {
+    public void setPlayers(List<Player> players) {
         this.players = players;
     }
 
@@ -104,13 +113,33 @@ public class FootballClub implements Describable {
         return totalNumberOfBeds;
     }
 
-    public static FootballClub[] InsertClubs(int numberOfClubs, ExceptionHandler inputHandler){
-        FootballClub[] clubs = new FootballClub[numberOfClubs];
+    public long getNumberOfAttackers() {
+        return players.stream()
+                .filter(player -> player.getPosition() == Position.NAPADAC)
+                .count();
+    }
+
+    public static String normalizeClubName(String name) {
+        // Match the simple Unicode case folding used by String.equalsIgnoreCase.
+        int[] codePoints = name.codePoints()
+                .map(codePoint -> Character.toLowerCase(Character.toUpperCase(codePoint)))
+                .toArray();
+        return new String(codePoints, 0, codePoints.length);
+    }
+
+    public static Map<String, FootballClub> InsertClubs(int numberOfClubs, ExceptionHandler inputHandler){
+        Map<String, FootballClub> clubsByName = new HashMap<>();
         int currentYear = Year.now().getValue();
 
         for(int i = 0; i < numberOfClubs; i++){
             System.out.println("===== UNOS KLUBA " + (i+1) + "=====\n");
             var name = inputHandler.insertRequiredText("Naziv kluba: ");
+            var clubKey = normalizeClubName(name);
+            while (clubsByName.containsKey(clubKey)) {
+                System.out.println("Pogreška: klub s tim nazivom već postoji.");
+                name = inputHandler.insertRequiredText("Naziv kluba: ");
+                clubKey = normalizeClubName(name);
+            }
             var city = inputHandler.insertRequiredText("Grad: ");
             var establishedYear = inputHandler.insertWholeNumber(
                     "Godina osnivanja: ", 1, currentYear
@@ -123,7 +152,7 @@ public class FootballClub implements Describable {
                     "Koliko igrača želite unijeti: ", 0, Integer.MAX_VALUE
             );
 
-            Player[] players = Player.InsertPlayers(inputHandler, numberOfPlayers);
+            List<Player> players = new ArrayList<>(Arrays.asList(Player.InsertPlayers(inputHandler, numberOfPlayers)));
 
             var numberOfFans = inputHandler.insertWholeNumber(
                     "Koliko navijača želite unijeti: ", 0, Integer.MAX_VALUE
@@ -135,7 +164,7 @@ public class FootballClub implements Describable {
                     "Koliko građevina želite unijeti: ", 0, Integer.MAX_VALUE
             );
 
-            Building[] buildings = new Building[numberOfBuildings];
+            List<Building> buildings = new ArrayList<>();
 
             for (int j = 0; j < numberOfBuildings; j++) {
                 System.out.println("--- GRAĐEVINA " + (j + 1) + " ---");
@@ -145,25 +174,18 @@ public class FootballClub implements Describable {
                         3
                 );
 
-                switch (buildingType) {
-                    case 1:
-                        buildings[j] = Stadium.InsertStadium(inputHandler);
-                        break;
-                    case 2:
-                        buildings[j] = MedicalInstitution.InsertMedicalInstitution(inputHandler);
-                        break;
-                    case 3:
-                        buildings[j] = SportsCenter.InsertSportsCenter(inputHandler);
-                        break;
-                    default:
-                        throw new IllegalArgumentException("Nepoznata vrsta građevine: " + buildingType);
-                }
+                buildings.add(switch (buildingType) {
+                    case 1 -> Stadium.InsertStadium(inputHandler);
+                    case 2 -> MedicalInstitution.InsertMedicalInstitution(inputHandler);
+                    case 3 -> SportsCenter.InsertSportsCenter(inputHandler);
+                    default -> throw new IllegalArgumentException("Nepoznata vrsta građevine: " + buildingType);
+                });
             }
 
-            clubs[i] = new FootballClub(name, city, establishedYear, buildings, coach, players, fans);
+            clubsByName.put(clubKey, new FootballClub(name, city, establishedYear, buildings, coach, players, fans));
         }
 
-        return clubs;
+        return clubsByName;
     }
 
 
@@ -175,26 +197,29 @@ public class FootballClub implements Describable {
                 + "Trener: " + coach.getFullName() + "\n\n"
                 + "Igrači:\n";
 
-        for (int i = 0; i < players.length; i++) {
-            Player player = players[i];
-            description += (i + 1) + ". " + player.getFullName() + ", "
-                    + player.getBirthYear() + "., dres " + player.getNumber()
-                    + ", " + player.getPosition() + "\n";
-        }
+        List<String> playerLines = new ArrayList<>();
+        players.stream()
+                .sorted((first, second) -> Integer.compare(first.getNumber(), second.getNumber()))
+                .forEach(player -> playerLines.add((playerLines.size() + 1) + ". " + player.getFullName() + ", "
+                        + player.getBirthYear() + "., dres " + player.getNumber()
+                        + ", " + player.getPosition() + "\n"));
 
+        description += String.join("", playerLines);
+        description += "Broj napadača: " + getNumberOfAttackers() + "\n";
         description += "\nNavijači:\n";
 
-        for (int i = 0; i < fans.size(); i++) {
-            Fan fan = fans.get(i);
-            description += (i + 1) + ". " + fan.getFullName() + ", "
-                    + fan.getBirthYear() + "., " + formatMatchesAttended(fan.getMatchesAttended())
-                    + ", glasnoća " + fan.getCheeringVolume() + "/10\n";
-        }
+        List<String> fanLines = new ArrayList<>();
+        fans.stream()
+                .sorted((first, second) -> Integer.compare(second.getMatchesAttended(), first.getMatchesAttended()))
+                .forEach(fan -> fanLines.add((fanLines.size() + 1) + ". " + fan.getFullName() + ", "
+                        + fan.getBirthYear() + "., " + formatMatchesAttended(fan.getMatchesAttended())
+                        + ", glasnoća " + fan.getCheeringVolume() + "/10\n"));
 
+        description += String.join("", fanLines);
         description += "\nGrađevine:\n\n";
 
-        for (int i = 0; i < buildings.length; i++) {
-            Building building = buildings[i];
+        for (int i = 0; i < buildings.size(); i++) {
+            Building building = buildings.get(i);
             if (building == null) {
                 continue;
             }

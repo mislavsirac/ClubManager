@@ -4,6 +4,7 @@ import hr.tvz.football.abstracts.Person;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 public class ClubRegistry<T extends Person> {
     private final List<T> elements;
@@ -30,6 +31,10 @@ public class ClubRegistry<T extends Person> {
 
     public boolean isEmpty() {
         return elements.isEmpty();
+    }
+
+    public Stream<T> stream() {
+        return elements.stream();
     }
 
     public static <U extends Person> ClubRegistry<U> fromArray(U[] array) {

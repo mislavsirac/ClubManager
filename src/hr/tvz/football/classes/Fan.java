@@ -3,9 +3,13 @@ package hr.tvz.football.classes;
 import hr.tvz.football.abstracts.Person;
 import hr.tvz.football.helper.ExceptionHandler;
 
+import java.io.Serial;
 import java.time.Year;
 
 public class Fan extends Person {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private int matchesAttended;
     private int cheeringVolume;
 

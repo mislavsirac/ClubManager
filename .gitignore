@@ -28,3 +28,8 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# ClubManager runtime files
+/ispis.txt
+/errors.txt
+/klubovi.ser

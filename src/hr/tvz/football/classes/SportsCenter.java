@@ -4,7 +4,12 @@ import hr.tvz.football.abstracts.Building;
 import hr.tvz.football.helper.ExceptionHandler;
 import hr.tvz.football.records.Address;
 
+import java.io.Serial;
+
 public class SportsCenter extends Building{
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private int numberOfBeds;
     private boolean hasDiningRoom;
 

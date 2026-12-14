@@ -1,6 +1,12 @@
 package hr.tvz.football.abstracts;
 
-public abstract class Person {
+import java.io.Serial;
+import java.io.Serializable;
+
+public abstract class Person implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private String name;
     private String lastName;
     private int birthYear;

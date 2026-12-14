@@ -6,21 +6,27 @@ import hr.tvz.football.generics.ClubRegistry;
 import hr.tvz.football.helper.ExceptionHandler;
 import hr.tvz.football.interfaces.Describable;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-public class FootballClub implements Describable {
+public class FootballClub implements Describable, Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private String name;
     private String city;
     private int establishedYear;
-    private List<Building> buildings;
+    private ArrayList<Building> buildings;
     private Coach coach;
-    private List<Player> players;
+    private ArrayList<Player> players;
     private ClubRegistry<Fan> fans;
 
     public FootballClub(String name, String city, int establishedYear, List<Building> buildings,
@@ -33,9 +39,9 @@ public class FootballClub implements Describable {
         this.name = name;
         this.city = city;
         this.establishedYear = establishedYear;
-        this.buildings = buildings;
+        this.buildings = new ArrayList<>(buildings);
         this.coach = coach;
-        this.players = players;
+        this.players = new ArrayList<>(players);
         this.fans = Objects.requireNonNull(fans, "Evidencija navijača ne smije biti null.");
     }
 
@@ -74,7 +80,7 @@ public class FootballClub implements Describable {
     }
 
     public void setBuildings(List<Building> buildings) {
-        this.buildings = buildings;
+        this.buildings = new ArrayList<>(buildings);
     }
 
     public Coach getCoach() {
@@ -90,7 +96,7 @@ public class FootballClub implements Describable {
     }
 
     public void setPlayers(List<Player> players) {
-        this.players = players;
+        this.players = new ArrayList<>(players);
     }
 
     public ClubRegistry<Fan> getFans() {
@@ -120,11 +126,7 @@ public class FootballClub implements Describable {
     }
 
     public static String normalizeClubName(String name) {
-        // Match the simple Unicode case folding used by String.equalsIgnoreCase.
-        int[] codePoints = name.codePoints()
-                .map(codePoint -> Character.toLowerCase(Character.toUpperCase(codePoint)))
-                .toArray();
-        return new String(codePoints, 0, codePoints.length);
+        return name.trim().toLowerCase(Locale.ROOT);
     }
 
     public static Map<String, FootballClub> InsertClubs(int numberOfClubs, ExceptionHandler inputHandler){
@@ -152,7 +154,7 @@ public class FootballClub implements Describable {
                     "Koliko igrača želite unijeti: ", 0, Integer.MAX_VALUE
             );
 
-            List<Player> players = new ArrayList<>(Arrays.asList(Player.InsertPlayers(inputHandler, numberOfPlayers)));
+            List<Player> players = Arrays.asList(Player.InsertPlayers(inputHandler, numberOfPlayers));
 
             var numberOfFans = inputHandler.insertWholeNumber(
                     "Koliko navijača želite unijeti: ", 0, Integer.MAX_VALUE

@@ -3,7 +3,13 @@ package hr.tvz.football.abstracts;
 import hr.tvz.football.interfaces.BuildingCapacity;
 import hr.tvz.football.records.Address;
 
-public abstract class Building implements BuildingCapacity {
+import java.io.Serial;
+import java.io.Serializable;
+
+public abstract class Building implements BuildingCapacity, Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private Address address;
     private String name;
 

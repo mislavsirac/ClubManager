@@ -1,0 +1,29 @@
+[
+  {
+    "klub": "Hajduk",
+    "vrsta": "IGRAC",
+    "ime": "Marko",
+    "prezime": "Marić",
+    "godinaRodjenja": 1998,
+    "brojDresa": 9,
+    "pozicija": "NAPADAC"
+  },
+  {
+    "klub": "Hajduk",
+    "vrsta": "NAVIJAC",
+    "ime": "Ana",
+    "prezime": "Horvat",
+    "godinaRodjenja": 1995,
+    "brojPosjecenihUtakmica": 8,
+    "glasnocaNavijanja": 6
+  },
+  {
+    "klub": "Dinamo",
+    "vrsta": "IGRAC",
+    "ime": "Luka",
+    "prezime": "Kovač",
+    "godinaRodjenja": 2002,
+    "brojDresa": 4,
+    "pozicija": "VEZNJAK"
+  }
+]

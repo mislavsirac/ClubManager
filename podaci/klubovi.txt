@@ -1,0 +1,7 @@
+# Klubovi i treneri
+KLUB;Hajduk;Split;1911;Ivan;Horvat;1975;15
+KLUB;Dinamo;Zagreb;1945;Petar;Novak;1970;20
+
+# Građevine
+STADION;Hajduk;Poljud;Ulica Mediteranskih igara;2;Split;33000;1979;false
+SPORTSKI_DOM;Dinamo;Sportski dom Maksimir;Maksimirska;50;Zagreb;25;true

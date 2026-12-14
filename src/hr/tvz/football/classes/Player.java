@@ -4,9 +4,13 @@ import hr.tvz.football.abstracts.Person;
 import hr.tvz.football.enums.Position;
 import hr.tvz.football.helper.ExceptionHandler;
 
+import java.io.Serial;
 import java.time.Year;
 
 public class Player extends Person {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private int number;
     private Position position;
 

@@ -2,12 +2,16 @@ package hr.tvz.football.generics;
 
 import hr.tvz.football.abstracts.Person;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
-public class ClubRegistry<T extends Person> {
-    private final List<T> elements;
+public class ClubRegistry<T extends Person> implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private final ArrayList<T> elements;
 
     public ClubRegistry() {
         elements = new ArrayList<>();
